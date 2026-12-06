@@ -1,5 +1,6 @@
 # Gera a loja Blue Rose Craft Studio (páginas estáticas). Rodar: python build.py
-import json, html, os
+import json, html, os, hashlib
+VER = hashlib.md5(b"".join(open(f,"rb").read() for f in ["style.css","cart.src.js","checkout.js"])).hexdigest()[:8]
 
 BASE = "https://cauacaetano.github.io/blue-rose-craft/"
 CLIENT_ID = "BAAFASCi2i08drsaEYR1iikTjhlahTlpMfO1WInTsc5fVSsx_bXqSsqmxo95KaCLVZhd_m3OKHiMi5Etu8"
@@ -88,7 +89,7 @@ def head(title, desc, path, img="img/og.jpg", extra=""):
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.paypal.com https://*.paypal.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; connect-src 'self' https://*.paypal.com; font-src 'self'; form-action 'self' https://*.paypal.com; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="{'../' if '/' in path else ''}img/favicon.png">
-<link rel="stylesheet" href="{'../' if '/' in path else ''}style.css">
+<link rel="stylesheet" href="{'../' if '/' in path else ''}style.css?v={VER}">
 {extra}</head>
 <body>"""
 
@@ -102,7 +103,7 @@ def nav(r=""):
 
 def foot(r="", after=""):
     return f"""<footer class="foot"><i class="rule"></i><a href="{r}./"><img src="{r}img/logo.webp" alt="" width="40" height="40"><span>Blue Rose — Craft Studio</span></a><i class="rule r"></i></footer>
-<script src="{r}cart.js"></script>
+<script src="{r}cart.js?v={VER}"></script>
 {after}</body></html>"""
 
 TRUST = """<section class="trust"><div class="wrap trust-in">
@@ -245,7 +246,7 @@ cart = head("Your cart | Blue Rose — Craft Studio", "Your cart at Blue Rose �
 <p class="note" id="ppmsg">Secure checkout by PayPal · pay with PayPal or card · free US shipping</p>
 </main>
 """ + foot("", f"""<script src="https://www.paypal.com/sdk/js?client-id={CLIENT_ID}&currency=USD&intent=capture&components=buttons"></script>
-<script src="checkout.js"></script>
+<script src="checkout.js?v={VER}"></script>
 """)
 write("cart.html", cart)
 
@@ -260,7 +261,7 @@ thanks = head("Thank you | Blue Rose — Craft Studio", "Order received.", "than
 write("thanks.html", thanks)
 
 # ---------- 404
-nf = head("Page not found | Blue Rose — Craft Studio", "Page not found.", "404.html", extra='<meta name="robots" content="noindex">\n').replace('href="img/','href="/blue-rose-craft/img/').replace('href="style.css"','href="/blue-rose-craft/style.css"') + nav("/blue-rose-craft/") + """
+nf = head("Page not found | Blue Rose — Craft Studio", "Page not found.", "404.html", extra='<meta name="robots" content="noindex">\n').replace('href="img/','href="/blue-rose-craft/img/').replace('href="style.css?v='+VER+'"','href="/blue-rose-craft/style.css?v='+VER+'"') + nav("/blue-rose-craft/") + """
 <main class="wrap thanks"><h1>This page wandered off</h1><p class="sub">The page you are looking for does not exist, but our kits do.</p><p><a class="gold" href="/blue-rose-craft/">Back to the store</a></p></main>""" + foot("/blue-rose-craft/")
 write("404.html", nf)
 
