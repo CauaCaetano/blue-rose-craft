@@ -10,14 +10,14 @@ function draw(){
   }
   $('#lines').innerHTML = c.map((l, i) => {
     const p = BRC[l.id];
-    return '<div class="line"><img src="' + p.i + '" alt="" width="84" height="84"><div class="ln"><b>' + p.n + '</b>' + (l.v ? '<span>' + l.v + '</span>' : '') +
+    return '<div class="line"><img src="' + esc(p.i) + '" alt="" width="84" height="84"><div class="ln"><b>' + esc(p.n) + '</b>' + (l.v ? '<span>' + esc(l.v) + '</span>' : '') +
       '<span class="lq"><button data-i="' + i + '" data-d="-1" aria-label="Less">−</button>' + l.q + '<button data-i="' + i + '" data-d="1" aria-label="More">+</button><button class="rm" data-i="' + i + '" data-d="x">Remove</button></span></div><b class="lp">' + fmt(p.v * l.q) + '</b></div>';
   }).join('');
   $('#sum').innerHTML = '<div><span>Subtotal</span><b>' + fmt(total()) + '</b></div><div><span>Shipping (US)</span><b>Free</b></div><div class="tt"><span>Total</span><b>' + fmt(total()) + '</b></div>';
   $('#pp').style.display = ''; $('#ppmsg').style.display = '';
   document.querySelectorAll('.lq button').forEach(b => b.onclick = () => {
     const c = getCart(), l = c[+b.dataset.i];
-    if (b.dataset.d === 'x') l.q = 0; else l.q = Math.max(0, Math.min(9, l.q + (+b.dataset.d)));
+    if (b.dataset.d === 'x') { c.splice(+b.dataset.i, 1); setCart(c); draw(); return; } else l.q = Math.max(0, Math.min(9, l.q + (+b.dataset.d)));
     setCart(c); draw();
   });
 }
@@ -41,7 +41,8 @@ if (window.paypal){
         application_context: { brand_name: 'Blue Rose Craft Studio', shipping_preference: 'GET_FROM_FILE', user_action: 'PAY_NOW' }
       });
     },
-    onApprove: (data, actions) => actions.order.capture().then(() => { localStorage.removeItem('brc_cart'); location.href = 'thanks.html'; }),
+    onApprove: (data, actions) => actions.order.capture().then(d => { if (d && d.status === 'COMPLETED'){ localStorage.removeItem('brc_cart'); location.href = 'thanks.html'; } else { $('#ppmsg').textContent = 'Your payment was not completed. Please try again.'; } }),
+    onCancel: () => { $('#ppmsg').textContent = 'Payment cancelled. Your cart is saved.'; },
     onError: () => { $('#ppmsg').textContent = 'PayPal could not start the payment right now. Please try again in a few minutes.'; }
   }).render('#pp');
 }

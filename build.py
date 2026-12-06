@@ -85,6 +85,8 @@ def head(title, desc, path, img="img/og.jpg", extra=""):
 <meta property="og:image" content="{BASE}{img}">
 <meta property="og:url" content="{BASE}{path}">
 <meta name="theme-color" content="#101D32">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.paypal.com https://*.paypal.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; connect-src 'self' https://*.paypal.com; font-src 'self'; form-action 'self' https://*.paypal.com; base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="{'../' if '/' in path else ''}img/favicon.png">
 <link rel="stylesheet" href="{'../' if '/' in path else ''}style.css">
 {extra}</head>
@@ -126,9 +128,9 @@ def write(path, s):
     open(path, "w", encoding="utf-8", newline="\n").write(s)
 
 # ---------- data for cart.js
-data = {p["id"]: dict(n=p["name"], v=p["price"], i=f"img/p/{p['cover']}.webp") for p in P}
+data = {p["id"]: dict(n=p["name"], v=p["price"], i=f"img/p/{p['cover']}.webp", o=(p["opts"][1] if p.get("opts") else [])) for p in P}
 for k in K:
-    data[k["id"]] = dict(n=k["name"] + " (" + k["sub"] + ")", v=k["price"], i=f"img/p/{k['img'][0]}.webp")
+    data[k["id"]] = dict(n=k["name"] + " (" + k["sub"] + ")", v=k["price"], i=f"img/p/{k['img'][0]}.webp", o=[", ".join(c) for c in __import__("itertools").product(*[BY[i]["opts"][1] for i in k["items"] if BY[i].get("opts")])] if any(BY[i].get("opts") for i in k["items"]) else [])
 cartjs = open("cart.src.js", encoding="utf-8").read().replace("/*DATA*/{}", json.dumps(data))
 write("cart.js", cartjs)
 
@@ -254,8 +256,13 @@ thanks = head("Thank you | Blue Rose — Craft Studio", "Order received.", "than
 <ol><li>We prepare your order in 1–3 business days.</li><li>Delivery takes 4–8 business days (a few orders up to 13).</li><li>Your tracking number arrives by email as soon as it ships.</li></ol>
 <p>Questions? Reply to your PayPal receipt and we will answer.</p>
 <p><a class="gold" href="./">Back to the store</a></p></main>
-<script>localStorage.removeItem('brc_cart')</script>""" + foot()
+""" + foot()
 write("thanks.html", thanks)
+
+# ---------- 404
+nf = head("Page not found | Blue Rose — Craft Studio", "Page not found.", "404.html", extra='<meta name="robots" content="noindex">\n').replace('href="img/','href="/blue-rose-craft/img/').replace('href="style.css"','href="/blue-rose-craft/style.css"') + nav("/blue-rose-craft/") + """
+<main class="wrap thanks"><h1>This page wandered off</h1><p class="sub">The page you are looking for does not exist, but our kits do.</p><p><a class="gold" href="/blue-rose-craft/">Back to the store</a></p></main>""" + foot("/blue-rose-craft/")
+write("404.html", nf)
 
 # ---------- sitemap / robots
 urls = [BASE] + [BASE + f"p/{p['id']}.html" for p in P] + [BASE + f"k/{k['id']}.html" for k in K]
