@@ -55,6 +55,9 @@ K = [
   dict(id="crochet-starter", name="Crochet Starter Bundle", items=["crochet-flower-basket", "crochet-tool-set"], price=49.99, img=["basket-5", "tools-4"]),
 ]
 BY = {p["id"]: p for p in P}
+SHIP = {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "USD"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "US"},
+        "deliveryTime": {"@type": "ShippingDeliveryTime", "handlingTime": {"@type": "QuantitativeValue", "minValue": 1, "maxValue": 3, "unitCode": "DAY"}, "transitTime": {"@type": "QuantitativeValue", "minValue": 4, "maxValue": 8, "unitCode": "DAY"}}}
+RET = {"@type": "MerchantReturnPolicy", "applicableCountry": "US", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 30, "returnFees": "https://schema.org/FreeReturn"}
 for k in K:
     k["sub"] = " + ".join(BY[i]["name"].replace(" Embroidery Kit", " Kit").replace("Gold Crane Embroidery ", "") for i in k["items"])
     k["full"] = sum(BY[i]["price"] for i in k["items"])
@@ -102,7 +105,8 @@ def nav(r=""):
 </div></header>"""
 
 def foot(r="", after=""):
-    return f"""<footer class="foot"><i class="rule"></i><a href="{r}./"><img src="{r}img/logo.webp" alt="" width="40" height="40"><span>Blue Rose — Craft Studio</span></a><i class="rule r"></i></footer>
+    return f"""<p class="flinks"><a href="{r}policies.html#shipping">Shipping</a><a href="{r}policies.html#refunds">Refunds</a><a href="{r}policies.html#privacy">Privacy</a><a href="{r}policies.html#terms">Terms</a><a href="{r}policies.html#contact">Contact</a></p>
+<footer class="foot"><i class="rule"></i><a href="{r}./"><img src="{r}img/logo.webp" alt="" width="40" height="40"><span>Blue Rose — Craft Studio</span></a><i class="rule r"></i></footer>
 <script src="{r}cart.js?v={VER}"></script>
 {after}</body></html>"""
 
@@ -176,7 +180,7 @@ for p in P:
            "image": [BASE + f"img/p/{p['img']}-{i}.webp" for i in range(1, p["n"] + 1)],
            "brand": {"@type": "Brand", "name": "Blue Rose"},
            "offers": {"@type": "Offer", "price": f"{p['price']:.2f}", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": BASE + f"p/{p['id']}.html",
-                      "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "USD"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "US"}}}}
+                      "shippingDetails": SHIP, "hasMerchantReturnPolicy": RET}, "sku": p["id"]}
     others = [x for x in P if x["id"] != p["id"]][:4]
     s = head(f"{p['name']} | Blue Rose — Craft Studio", f"{p['sub']} {money(p['price'])}, free US shipping.", f"p/{p['id']}.html", img=f"img/p/{p['img']}-1.webp",
              extra=f'<script type="application/ld+json">{json.dumps(pld)}</script>\n') + nav(r) + f"""
@@ -255,10 +259,30 @@ thanks = head("Thank you | Blue Rose — Craft Studio", "Order received.", "than
 <main class="wrap thanks"><h1>Thank you for your order</h1>
 <p class="sub">Your payment was received by PayPal. A receipt is on its way to your email.</p>
 <ol><li>We prepare your order in 1–3 business days.</li><li>Delivery takes 4–8 business days (a few orders up to 13).</li><li>Your tracking number arrives by email as soon as it ships.</li></ol>
-<p>Questions? Reply to your PayPal receipt and we will answer.</p>
+<p>Questions? Reply to your PayPal receipt or email <a href="mailto:blueroseexpressoficial@gmail.com">blueroseexpressoficial@gmail.com</a>.</p>
 <p><a class="gold" href="./">Back to the store</a></p></main>
 """ + foot()
 write("thanks.html", thanks)
+
+
+# ---------- políticas e contato (exigidas pelo Google Merchant Center)
+MAIL = "blueroseexpressoficial@gmail.com"
+pol = head("Shipping, Refunds & Policies | Blue Rose — Craft Studio", "Shipping, refunds, privacy, terms and contact for Blue Rose — Craft Studio.", "policies.html") + nav() + f"""
+<main class="wrap thanks pol"><h1>Store Policies</h1>
+<p class="sub">Simple, honest rules for every order. Last updated December 6, 2026.</p>
+<h2 id="contact">Contact</h2>
+<p>Blue Rose — Craft Studio is an online store run by Blue Rose. Email us at <a href="mailto:{MAIL}">{MAIL}</a> or reply to your PayPal receipt. We answer within 1–2 business days.</p>
+<h2 id="shipping">Shipping</h2>
+<p>Shipping is free on every order to the United States. We currently ship to US addresses only.</p>
+<ul><li>Processing: 1–3 business days.</li><li>Delivery: 4–8 business days after shipping (a few orders may take up to 13).</li><li>Orders ship from our fulfillment partners' warehouses, and you receive a tracking number by email as soon as your order ships.</li></ul>
+<h2 id="refunds">Returns &amp; Refunds</h2>
+<ul><li>You can request a full refund within 30 days of delivery. Email us with your order number and the reason.</li><li>If your kit arrives damaged, defective, incomplete or is not the item you ordered, we refund or replace it. A photo helps us solve it faster. You do not need to send it back.</li><li>If your order has not arrived 20 business days after purchase, we refund it in full.</li><li>Refunds go back to your original payment method through PayPal, usually within 5 business days after approval.</li></ul>
+<h2 id="privacy">Privacy</h2>
+<p>We collect only what is needed to deliver your order: your name, shipping address and email, which PayPal shares with us when you pay. We use them to ship your order, send tracking and answer you. We never sell your data. Payments are processed by PayPal; we never see or store your card number. The store keeps your cart only in your own browser (local storage) and uses no advertising or tracking cookies. To see or delete your data, email us.</p>
+<h2 id="terms">Terms</h2>
+<p>Prices are in US dollars and include shipping to the US. Product photos show the actual kits; colors may vary slightly by screen. By placing an order you agree to these policies. If an item becomes unavailable after you order, we will tell you and refund you in full.</p>
+</main>""" + foot()
+write("policies.html", pol)
 
 # ---------- 404
 nf = head("Page not found | Blue Rose — Craft Studio", "Page not found.", "404.html", extra='<meta name="robots" content="noindex">\n').replace('href="img/','href="/blue-rose-craft/img/').replace('href="style.css?v='+VER+'"','href="/blue-rose-craft/style.css?v='+VER+'"') + nav("/blue-rose-craft/") + """
@@ -266,7 +290,20 @@ nf = head("Page not found | Blue Rose — Craft Studio", "Page not found.", "404
 write("404.html", nf)
 
 # ---------- sitemap / robots
-urls = [BASE] + [BASE + f"p/{p['id']}.html" for p in P] + [BASE + f"k/{k['id']}.html" for k in K]
+urls = [BASE, BASE + "policies.html"] + [BASE + f"p/{p['id']}.html" for p in P] + [BASE + f"k/{k['id']}.html" for k in K]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n")
+
+# ---------- feed do Google Merchant Center (listagens gratuitas)
+from xml.sax.saxutils import escape as X
+def item(i, t, d, link, imgs, price, ptype):
+    extra = "".join(f"<g:additional_image_link>{X(u)}</g:additional_image_link>" for u in imgs[1:10])
+    return (f"<item><g:id>{i}</g:id><title>{X(t)}</title><description>{X(d)}</description><link>{X(link)}</link><g:image_link>{X(imgs[0])}</g:image_link>{extra}"
+            f"<g:availability>in_stock</g:availability><g:price>{price:.2f} USD</g:price><g:brand>Blue Rose</g:brand><g:condition>new</g:condition><g:identifier_exists>no</g:identifier_exists>"
+            f"<g:google_product_category>Arts &amp; Entertainment &gt; Hobbies &amp; Creative Arts &gt; Arts &amp; Crafts</g:google_product_category><g:product_type>{X(ptype)}</g:product_type>"
+            f"<g:shipping><g:country>US</g:country><g:price>0.00 USD</g:price><g:min_handling_time>1</g:min_handling_time><g:max_handling_time>3</g:max_handling_time><g:min_transit_time>4</g:min_transit_time><g:max_transit_time>8</g:max_transit_time></g:shipping></item>\n")
+its = [item(p["id"], p["name"], p["desc"], BASE + f"p/{p['id']}.html", [BASE + f"img/p/{p['img']}-{i}.webp" for i in range(1, p["n"] + 1)], p["price"], "Craft Kits > " + p["cat"]) for p in P]
+its += [item(k["id"], k["name"], k["name"] + ": " + " + ".join(BY[x]["name"] for x in k["items"]) + ". A craft gift bundle with free US shipping.", BASE + f"k/{k['id']}.html",
+             [BASE + f"img/p/{BY[x]['img']}-1.webp" for x in k["items"]], k["price"], "Craft Kits > Bundles") for k in K]
+write("feed.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>Blue Rose — Craft Studio</title><link>' + BASE + '</link><description>Embroidery and crochet kits</description>\n' + "".join(its) + "</channel></rss>\n")
 print("ok", len(P), "produtos")
