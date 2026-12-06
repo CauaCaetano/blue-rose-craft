@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your cart | Blue Rose — Craft Studio</title>
+<meta name="description" content="Your cart at Blue Rose — Craft Studio.">
+<link rel="canonical" href="https://cauacaetano.github.io/blue-rose-craft/cart.html">
+<meta property="og:title" content="Your cart | Blue Rose — Craft Studio">
+<meta property="og:description" content="Your cart at Blue Rose — Craft Studio.">
+<meta property="og:image" content="https://cauacaetano.github.io/blue-rose-craft/img/og.jpg">
+<meta property="og:url" content="https://cauacaetano.github.io/blue-rose-craft/cart.html">
+<meta name="theme-color" content="#101D32">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+</head>
+<body><header class="top"><div class="wrap top-in">
+<a class="logo" href="./"><img src="img/logo.webp" alt="" width="46" height="46"><span>Blue Rose — Craft Studio</span></a>
+<nav class="menu" id="menu"><a href="./">Home</a><a href="./#products">Products</a><a href="./#kits">Kits &amp; Combos</a><a href="./#faq">FAQ</a></nav>
+<a class="cart-btn" href="cart.html" aria-label="Cart"><svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h4l3 15h15l3-10H9"/><circle cx="12" cy="26" r="1.8"/><circle cx="23" cy="26" r="1.8"/></svg><b id="cartN">0</b></a>
+<button class="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')"><i></i><i></i><i></i></button>
+</div></header>
+<main class="wrap cartpg">
+<h1>Your Cart</h1>
+<div id="lines"></div>
+<div class="sum" id="sum"></div>
+<div id="pp"></div>
+<p class="note" id="ppmsg">Secure checkout by PayPal · pay with PayPal or card · free US shipping</p>
+</main>
+<script src="https://www.paypal.com/sdk/js?client-id=BAAFASCi2i08drsaEYR1iikTjhlahTlpMfO1WInTsc5fVSsx_bXqSsqmxo95KaCLVZhd_m3OKHiMi5Etu8&currency=USD&intent=capture&components=buttons" data-namespace="paypal"></script>
+<script src="checkout.js"></script><footer class="foot"><i class="rule"></i><a href="./"><img src="img/logo.webp" alt="" width="40" height="40"><span>Blue Rose — Craft Studio</span></a><i class="rule r"></i></footer>
+<script src="cart.js"></script>
+</body></html>
