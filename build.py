@@ -98,10 +98,10 @@ def nav(r=""):
 <button class="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')"><i></i><i></i><i></i></button>
 </div></header>"""
 
-def foot(r=""):
+def foot(r="", after=""):
     return f"""<footer class="foot"><i class="rule"></i><a href="{r}./"><img src="{r}img/logo.webp" alt="" width="40" height="40"><span>Blue Rose — Craft Studio</span></a><i class="rule r"></i></footer>
 <script src="{r}cart.js"></script>
-</body></html>"""
+{after}</body></html>"""
 
 TRUST = """<section class="trust"><div class="wrap trust-in">
 <div><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z"/><path d="M11 16l4 4 7-8"/></svg><span><em class="dk">Secure checkout by </em>PayPal</span></div>
@@ -242,8 +242,9 @@ cart = head("Your cart | Blue Rose — Craft Studio", "Your cart at Blue Rose �
 <div id="pp"></div>
 <p class="note" id="ppmsg">Secure checkout by PayPal · pay with PayPal or card · free US shipping</p>
 </main>
-<script src="https://www.paypal.com/sdk/js?client-id={CLIENT_ID}&currency=USD&intent=capture&components=buttons" data-namespace="paypal"></script>
-<script src="checkout.js"></script>""" + foot()
+""" + foot("", f"""<script src="https://www.paypal.com/sdk/js?client-id={CLIENT_ID}&currency=USD&intent=capture&components=buttons"></script>
+<script src="checkout.js"></script>
+""")
 write("cart.html", cart)
 
 # ---------- thanks
